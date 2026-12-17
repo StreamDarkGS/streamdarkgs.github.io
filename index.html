@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamDarkGS • Online Intrinsic Gaussian Reconstruction and Relighting for RGB Streams in Dark Scenes</title>
+  <meta name="description" content="Explore how StreamDarkGS reconstructs a relightable 3D Gaussian map from low-light RGB video. Rotate a point cloud and compare input frames with rendered outputs.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="main.js"></script>
+  <script defer src="assets/room.js"></script>
+  <script defer src="cloud.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#overview">StreamDarkGS</a>
+      <nav id="nav">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#results">Results</a>
+
+        <a href="#method">Method</a>
+        <a href="#video">Video</a>
+      </nav>
+      
+      <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section id="overview">
+      <div class="wrap intro">
+        <div class="lead">
+          <h1>StreamDarkGS</h1>
+          <p>Online Intrinsic Gaussian Reconstruction and Relighting for RGB Streams in Dark Scenes</p>
+          <div class="actions">
+            <a class="primary" href="#video" id="watch">
+              <svg viewBox="0 0 24 24"><path d="M6 5a1.5 1.5 0 0 1 2.3-1.3l12 7a1.5 1.5 0 0 1 0 2.6l-12 7A1.5 1.5 0 0 1 6 19Z" fill="currentColor" stroke="none"/></svg>
+              <span>Watch video</span>
+            </a>
+            <span class="status">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="stroke:none;fill:currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.4c.58.1.79-.25.79-.55v-2.14c-3.22.7-3.9-1.36-3.9-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.37.97.11-.75.41-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.74 0-1.27.46-2.3 1.2-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.17 1.19a11 11 0 0 1 5.78 0c2.2-1.5 3.17-1.19 3.17-1.19.63 1.6.23 2.78.11 3.07.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.15v3.16c0 .31.2.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg>
+              <span>Code coming soon</span>
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+    <section id="results" class="wrap block">
+      <div class="section-head">
+        <h2>Interactive relighting</h2>
+      </div>
+      <div class="gallery">
+        <div id="comparison" style="--split:48%">
+          <img id="after" src="assets/office-relit.webp" alt="Relit office">
+          <img id="before" src="assets/office-input.webp" alt="Office in low light">
+          <span class="tag left">Original RGB</span>
+          <span class="tag right">Relit</span>
+          <div class="divider"><span><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg></span></div>
+          <input id="split" type="range" value="48" min="0" max="100" aria-label="Show more or less of the input">
+          <button id="expand" aria-label="Expand comparison"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg></button>
+        </div>
+        <div id="scenes" role="group" aria-label="Scene"></div>
+      </div>
+      <p id="caption" aria-live="polite"></p>
+    </section>
+    
+    <section id="method" class="wrap block">
+      <h2>Method</h2>
+      <p class="summary">As a flashlight moves with the camera, the same surface can look different in every frame. StreamDarkGS separates surface reflectance from illumination and updates a shared 3D Gaussian map as RGB frames arrive. The map can then be rendered under new lighting while capture continues.</p>
+      <div class="steps">
+        <div><h3>Geometry from past views</h3><p>Each five-frame window shares one frame with its predecessor. Pi3X uses depths and poses from this frame and a historical view to estimate new geometry.</p></div>
+        <div><h3>Albedo alignment</h3><p>The system matches MVInverse albedo predictions to mapped surfaces. It fits color gains on reliable overlapping regions to reduce drift between views.</p></div>
+        <div><h3>Online refinement</h3><p>The system checks depth across views before fusion. Each update takes eight optimization steps using up to 15 recent frames, with no final global refinement.</p></div>
+      </div>
+      <details><summary>Explore the reconstructed point cloud</summary>
+        <div class="visual">
+          <div id="room">
+            <img id="fallback" src="assets/room.webp" alt="Point cloud of a reconstructed living room">
+            <canvas id="cloud" tabindex="0" role="img" aria-label="Living room point cloud. Drag or use arrow keys to rotate. Press Home to reset."></canvas>
+          </div>
+          <div class="orbit" hidden>
+            <svg viewBox="0 0 24 24"><path d="M8 7C4 7.7 1.6 9.4 1.6 12c0 3 4.8 5.3 10.4 5.3S22.4 15 22.4 12c0-2.6-2.5-4.3-6.4-5"/><circle cx="12" cy="7" r="2"/></svg>
+            <span>Drag to rotate</span>
+            <button id="reset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg></button>
+          </div>
+        </div>
+      </details>
+      <button class="diagram" aria-label="Enlarge method diagram"><img loading="lazy" src="assets/method.webp" alt="StreamDarkGS pipeline from overlapping RGB frames to a shared Gaussian map"></button>
+      
+    </section>
+    <section id="video" class="wrap block">
+      <h2>Video comparison</h2>
+      <p class="summary">Compare StreamDarkGS (Ours) with SunFaded, LL-Gaussian, LLGS and Luminance-GS on synchronized Go2 and DarkGS sequences. The DarkGS sequences also include the DarkGS method.</p>
+      <video controls playsinline preload="none" poster="assets/video.webp" src="assets/comparison.mp4" aria-label="Side-by-side method comparisons on Go2 and DarkGS"></video>
+    </section>
+  </main>
+  <footer><div class="wrap"><a class="brand" href="#overview">StreamDarkGS</a><a href="#overview">Back to top</a></div></footer>
+  <dialog><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button><div id="zoom"></div></dialog>
+</body>
+</html>
